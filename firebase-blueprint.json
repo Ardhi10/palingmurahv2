@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "AppConfig": {
+      "title": "App Configuration",
+      "description": "Global settings for the application including Telegram and Spreadsheet integration.",
+      "type": "object",
+      "properties": {
+        "telegramBotToken": { "type": "string", "description": "Telegram Bot API Token" },
+        "telegramChatId": { "type": "string", "description": "Target Telegram Chat ID" },
+        "telegramThreadId": { "type": "string", "description": "Optional Telegram Topic/Thread ID" },
+        "spreadsheetApiUrl": { "type": "string", "description": "Google Apps Script Web App URL" }
+      },
+      "required": ["telegramBotToken", "telegramChatId", "spreadsheetApiUrl"]
+    },
+    "DashboardData": {
+      "title": "Dashboard Data",
+      "description": "The current state of the sales dashboard for a specific period.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string" },
+        "period": { "type": "string" },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "brand": { "type": "string" },
+              "target": { "type": "number" },
+              "sales": { "type": "object" }
+            }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "period", "records"]
+    }
+  },
+  "firestore": {
+    "config/global": {
+      "schema": "AppConfig",
+      "description": "Global configuration document."
+    },
+    "sales_data/{period}": {
+      "schema": "DashboardData",
+      "description": "Sales data stored per period."
+    }
+  }
+}

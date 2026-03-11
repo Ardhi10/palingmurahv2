@@ -1,0 +1,7 @@
+{
+  "name": "Sales Promosi",
+  "description": "Sales Promosi Dashboard developed by baba nasrull. A professional weekly sales dashboard synchronized with Google Sheets, featuring multi-shift tracking and automated reporting.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

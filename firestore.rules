@@ -1,0 +1,84 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: config
+// Document ID: global
+// Fields:
+//   - telegramBotToken: string (required)
+//   - telegramChatId: string (required)
+//   - telegramThreadId: string (optional)
+//   - spreadsheetApiUrl: string (required)
+//
+// Collection: sales_data
+// Document ID: {period} (e.g., "05–11 Maret 2026")
+// Fields:
+//   - storeName: string (required)
+//   - period: string (required)
+//   - records: list (required) - Array of BrandSalesRecord
+//   - updatedAt: timestamp (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == "ardhie60@gmail.com";
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidConfig(data) {
+      return data.telegramBotToken is string && 
+             data.telegramChatId is string && 
+             data.spreadsheetApiUrl is string;
+    }
+
+    function isValidSalesData(data) {
+      return data.storeName is string && data.storeName.size() < 100 &&
+             data.period is string && data.period.size() < 100 &&
+             data.records is list && data.records.size() < 100 &&
+             data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Global Config: Read by anyone authenticated, write only by admin
+    match /config/global {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isValidConfig(request.resource.data);
+    }
+
+    // Sales Data: Read and write by anyone authenticated (collaborative)
+    match /sales_data/{period} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidSalesData(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
